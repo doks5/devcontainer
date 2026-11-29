@@ -114,9 +114,7 @@ RUN /root/.local/bin/uv venv "${SYSTEM_FILES}/pyenv"
 COPY --from=builder /home/theia /home/theia
 
 # Create a clean startup wrapper script to easily launch Theia in the background
-RUN echo '#!/bin/bash\n\
-node /home/theia/src-gen/backend/main.js --hostname 0.0.0.0 --port 3000 --plugins-dir=/home/theia/plugins > /var/log/theia.log 2>&1 &\n\
-echo "Eclipse Theia starting in the background on port 3000..."' > /usr/local/bin/start-theia && \
+RUN mv $SYSTEM_FILES/scripts/system/.config/start-theia /usr/local/bin/ && \
     chmod +x /usr/local/bin/start-theia
 
 # Update Environment Paths
