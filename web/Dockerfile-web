@@ -2,6 +2,7 @@
 # Stage 1: Build Eclipse Theia and Download Extensions
 # ==========================================
 FROM opensuse/leap:16.1 AS builder
+ARG TARGETARCH
 
 WORKDIR /home/theia
 
