@@ -54,10 +54,19 @@ RUN yarn --pure-lockfile && \
     yarn theia build && \
     yarn cache clean
 
-RUN mkdir -p /home/theia/plugins && \
-    npx --yes ovsx get meta.pyrefly --version 1.5.0 -o /home/theia/plugins/ && \
-    npx --yes ovsx get ms-python.debugpy --version 2026.6.0 -o /home/theia/plugins/ && \
-    npx --yes ovsx get ms-python.python --version 2026.10.0 -o /home/theia/plugins/ && \
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+        amd64) VSIX_TARGET="linux-x64" ;; \
+        arm64) VSIX_TARGET="linux-arm64" ;; \
+        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" && exit 1 ;; \
+    esac; \
+    mkdir -p /home/theia/plugins; \
+    npm install -g ovsx; \
+    ovsx get meta.pyrefly -v 1.5.0 -t "${VSIX_TARGET}" -o /home/theia/plugins/; \
+    ovsx get ms-python.debugpy -v 2026.6.0 -t "${VSIX_TARGET}" -o /home/theia/plugins/; \
+    ovsx get ms-python.python -v 2026.10.0 -o /home/theia/plugins/; \
+    ls -lh /home/theia/plugins/*.vsix; \
+    npm uninstall -g ovsx; \
     rm -rf /root/.npm
 
 # Get uv binary directly via its official image instead of running the installer script
