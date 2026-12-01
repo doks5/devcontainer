@@ -83,6 +83,8 @@ ENV SYSTEM_FILES="${WORK_ENV}/system"
 ENV SYSTEM_CONFIGS="${SYSTEM_FILES}/.config"
 ENV XDG_CONFIG_HOME="${SYSTEM_CONFIGS}"
 
+ENV THEIA_DEFAULT_PLUGINS="local-dir:/home/theia/plugins"
+
 WORKDIR /home
 COPY scripts/system/ $SYSTEM_FILES
 
