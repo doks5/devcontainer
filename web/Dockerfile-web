@@ -63,10 +63,15 @@ RUN set -eux; \
     esac; \
     mkdir -p /home/theia/plugins; \
     npm install -g ovsx; \
-    ovsx get meta.pyrefly -v 1.5.0 -t "${VSIX_TARGET}" -o /home/theia/plugins/; \
-    ovsx get ms-python.debugpy -v 2026.6.0 -t "${VSIX_TARGET}" -o /home/theia/plugins/; \
-    ovsx get ms-python.python -v 2026.10.0 -o /home/theia/plugins/; \
-    ls -lh /home/theia/plugins/*.vsix; \
+    ovsx get meta.pyrefly -v 1.5.0 -t "${VSIX_TARGET}" -o /tmp/; \
+    ovsx get ms-python.debugpy -v 2026.6.0 -t "${VSIX_TARGET}" -o /tmp/; \
+    ovsx get ms-python.python -v 2026.10.0 -o /tmp/; \
+    for vsix in /tmp/*.vsix; do \
+        name=$(basename "$vsix" .vsix); \
+        mkdir -p "/home/theia/plugins/${name}"; \
+        python3.13 -m zipfile -e "$vsix" "/home/theia/plugins/${name}"; \
+        rm -f "$vsix"; \
+    done; \
     npm uninstall -g ovsx; \
     rm -rf /root/.npm
 
