@@ -2,7 +2,6 @@
 # Stage 1: Build Eclipse Theia and Download Extensions
 # ==========================================
 FROM opensuse/leap:16.1 AS builder
-ARG TARGETARCH
 
 WORKDIR /home/theia
 
@@ -55,17 +54,18 @@ RUN yarn --pure-lockfile && \
     yarn theia build && \
     yarn cache clean
 
+ARG TARGETARCH
 RUN set -eux; \
     case "${TARGETARCH}" in \
         amd64) VSIX_TARGET="linux-x64" ;; \
         arm64) VSIX_TARGET="linux-arm64" ;; \
-        *) echo "Unsupported TARGETARCH: ${TARGETARCH}" && exit 1 ;; \
+        *) echo "Unsupported TARGETARCH: '${TARGETARCH}'" && exit 1 ;; \
     esac; \
     mkdir -p /home/theia/plugins; \
     npm install -g ovsx; \
-    ovsx get meta.pyrefly -v 1.5.0 -t "${VSIX_TARGET}" -o /tmp/; \
-    ovsx get ms-python.debugpy -v 2026.6.0 -t "${VSIX_TARGET}" -o /tmp/; \
-    ovsx get ms-python.python -v 2026.10.0 -o /tmp/; \
+    ovsx get meta.pyrefly -v 1.5.0 --target "${VSIX_TARGET}" -o /tmp/; \
+    ovsx get ms-python.debugpy -v 2026.6.0 --target "${VSIX_TARGET}" -o /tmp/; \
+    ovsx get ms-python.python -v 2026.10.0 --target "${VSIX_TARGET}" -o /tmp/; \
     for vsix in /tmp/*.vsix; do \
         name=$(basename "$vsix" .vsix); \
         mkdir -p "/home/theia/plugins/${name}"; \
