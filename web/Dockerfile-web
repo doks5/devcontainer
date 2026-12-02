@@ -33,14 +33,19 @@ RUN echo '{\
     "@theia/core": "latest",\
     "@theia/debug": "latest",\
     "@theia/editor": "latest",\
+    "@theia/messages": "latest",\
     "@theia/monaco": "latest",\
     "@theia/terminal": "latest",\
     "@theia/filesystem": "latest",\
     "@theia/file-search": "latest",\
     "@theia/navigator": "latest",\
+    "@theia/output": "latest",\
     "@theia/plugin-ext-vscode": "latest",\
     "@theia/plugin-ext": "latest",\
+    "@theia/preferences": "latest",\
+    "@theia/process": "latest",\
     "@theia/vsx-registry": "latest",\
+    "@theia/workspace": "latest",\
     "react": "^19.0.0",\
     "react-dom": "^19.0.0"\
   },\
