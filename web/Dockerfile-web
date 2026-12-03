@@ -9,6 +9,7 @@ WORKDIR /home/theia
 RUN zypper refresh && zypper install -y \
     nodejs \
     npm \
+    util-linux \
     git \
     curl \
     gcc \
