@@ -72,7 +72,7 @@ const fs = require("fs");
 const target = process.env.VSIX_TARGET;
 const specs = [
   ["meta.pyrefly", "meta", "pyrefly", "1.5.0"],
-  ["ms-python.python", "ms-python", "python", "2026.4.0"],
+  ["ms-python.python", "ms-python", "python", "2026.10.0"],
   ["ms-python.debugpy", "ms-python", "debugpy", "2026.6.0"],
   ["ms-python.vscode-python-envs", "ms-python", "vscode-python-envs", "1.44.0"]
 ];
@@ -81,7 +81,10 @@ const specs = [
   pkg.theiaPluginsDir = "plugins";
   pkg.theiaPlugins = {};
   for (const [id, ns, name, ver] of specs) {
-    const res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${target}/${ver}`);
+    let res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${target}/${ver}`);
+    if (res.status === 404) {
+      res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${ver}`);
+    }
     if (!res.ok) throw new Error(`Failed to resolve ${id}: ${res.status}`);
     const data = await res.json();
     pkg.theiaPlugins[id] = data.files.download;
