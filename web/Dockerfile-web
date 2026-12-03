@@ -67,30 +67,29 @@ RUN set -eux; \
         arm64) VSIX_TARGET="linux-arm64" ;; \
         *) echo "Unsupported TARGETARCH: '${TARGETARCH}'" && exit 1 ;; \
     esac; \
-    node -e '
-      const fs = require("fs");
-      const target = process.argv[1];
-      const specs = [
-        ["meta.pyrefly", "meta", "pyrefly", "1.5.0"],
-        ["ms-python.python", "ms-python", "python", "2026.4.0"],
-        ["ms-python.debugpy", "ms-python", "debugpy", "2026.6.0"],
-        ["ms-python.vscode-python-envs", "ms-python", "vscode-python-envs", "1.44.0"]
-      ];
-      (async () => {
-        const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-        pkg.theiaPluginsDir = "plugins";
-        pkg.theiaPlugins = {};
-        for (const [id, ns, name, ver] of specs) {
-          const res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${target}/${ver}`);
-          if (!res.ok) throw new Error(`Failed to resolve ${id}: ${res.status}`);
-          const data = await res.json();
-          pkg.theiaPlugins[id] = data.files.download;
-        }
-        fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
-      })();
-    ' "${VSIX_TARGET}" && \
-    yarn theia download:plugins && \
-    rm -rf /root/.npm
+    VSIX_TARGET="${VSIX_TARGET}" node << 'EOF'
+const fs = require("fs");
+const target = process.env.VSIX_TARGET;
+const specs = [
+  ["meta.pyrefly", "meta", "pyrefly", "1.5.0"],
+  ["ms-python.python", "ms-python", "python", "2026.4.0"],
+  ["ms-python.debugpy", "ms-python", "debugpy", "2026.6.0"],
+  ["ms-python.vscode-python-envs", "ms-python", "vscode-python-envs", "1.44.0"]
+];
+(async () => {
+  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  pkg.theiaPluginsDir = "plugins";
+  pkg.theiaPlugins = {};
+  for (const [id, ns, name, ver] of specs) {
+    const res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${target}/${ver}`);
+    if (!res.ok) throw new Error(`Failed to resolve ${id}: ${res.status}`);
+    const data = await res.json();
+    pkg.theiaPlugins[id] = data.files.download;
+  }
+  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
+})();
+EOF
+RUN yarn theia download:plugins && rm -rf /root/.npm
 
 # Get uv binary directly via its official image instead of running the installer script
 FROM ghcr.io/astral-sh/uv:latest AS uv-bin
