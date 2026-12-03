@@ -92,7 +92,7 @@ const specs = [
   fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
 })();
 EOF
-RUN yarn theia download:plugins && rm -rf /root/.npm
+RUN yarn theia download:plugins --ignore-errors && rm -rf /root/.npm
 
 # Get uv binary directly via its official image instead of running the installer script
 FROM ghcr.io/astral-sh/uv:latest AS uv-bin
