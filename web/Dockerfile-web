@@ -61,6 +61,7 @@ RUN echo '{\
 
 # Build the Theia IDE application core
 RUN yarn --pure-lockfile && \
+    sed -i 's/\.endsWith(/?.endsWith(/g' /home/theia/node_modules/@theia/core/lib/node/dynamic-require.js && \
     yarn theia build && \
     yarn cache clean
 
