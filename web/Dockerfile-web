@@ -1,7 +1,7 @@
 # ==========================================
 # Stage 1: Build Eclipse Theia and Download Extensions
 # ==========================================
-FROM opensuse/leap:16.1 AS builder
+FROM ubuntu:resolute AS builder
 
 WORKDIR /home/theia
 
@@ -96,7 +96,7 @@ FROM ghcr.io/astral-sh/uv:latest AS uv-bin
 # ==========================================
 # Stage 2: Final Dev Container Runtime
 # ==========================================
-FROM opensuse/leap:16.1
+FROM ubuntu:resolute
 
 ENV WORK_ENV=/user/local/devenv
 ENV SYSTEM_FILES="${WORK_ENV}/system"
