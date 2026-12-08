@@ -8,7 +8,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 WORKDIR /home
 
 # Install node, npm, and build prerequisites needed for Theia native modules
-RUN apt-get update && apt-get upgrade -y && \
+RUN apt update && apt upgrade -y && \
     apt-get install -y \
     curl git build-essential python3 \
     libxkbfile-dev libsecret-1-dev
@@ -44,7 +44,7 @@ WORKDIR /home
 COPY scripts/system/ $SYSTEM_FILES
 
 # Core runtime tools and packages
-RUN apt-get update && apt-get upgrade -y && \
+RUN apt update && apt upgrade -y && \
     apt-get install -y tmux
 
 # Setup SSH folder
