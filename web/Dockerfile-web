@@ -6,13 +6,13 @@ FROM ubuntu:resolute AS builder
 WORKDIR /home
 
 # Install node, npm, and build prerequisites needed for Theia native modules
-RUN apt update && apt upgrade -y && \
-    apt install -y \
+RUN apt-get update && apt-get upgrade -y && \
+    apt-get install -y \
     curl git build-essential python3 \
     libxkbfile-dev libsecret-1-dev
 
 RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
-    apt install -y nodejs && \
+    apt-get install -y nodejs && \
     npm install -g yarn
 
 RUN git clone https://github.com/eclipse-theia/theia-ide.git && \
@@ -42,8 +42,8 @@ WORKDIR /home
 COPY scripts/system/ $SYSTEM_FILES
 
 # Core runtime tools and packages
-RUN apt update && apt upgrade -y && \
-    apt install tmux
+RUN apt-get update && apt-get upgrade -y && \
+    apt-get install tmux
 
 # Setup SSH folder
 RUN mkdir -p /root/.ssh
