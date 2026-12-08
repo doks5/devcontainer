@@ -3,6 +3,8 @@
 # ==========================================
 FROM ubuntu:resolute AS builder
 
+ARG DEBIAN_FRONTEND=noninteractive
+
 WORKDIR /home
 
 # Install node, npm, and build prerequisites needed for Theia native modules
