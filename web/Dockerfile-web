@@ -3,92 +3,25 @@
 # ==========================================
 FROM ubuntu:resolute AS builder
 
-WORKDIR /home/theia
+WORKDIR /home
 
 # Install node, npm, and build prerequisites needed for Theia native modules
-RUN zypper refresh && zypper install -y \
-    util-linux \
-    git \
-    curl \
-    gcc \
-    gcc-c++ \
-    make \
-    pkg-config \
-    libsecret-devel \
-    python313 \
-    python3-devel && \
-    zypper clean -a
+RUN apt update && apt upgrade -y && \
+    apt install -y \
+    curl git build-essential python3 \
+    libxkbfile-dev libsecret-1-dev
 
-ENV npm_config_python=/usr/bin/python3.13 \
-    PUPPETEER_SKIP_DOWNLOAD=true
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt install -y nodejs && \
+    npm install -g yarn
 
-# Define the Theia application dependencies
-RUN echo '{\
-  "private": true,\
-  "dependencies": {\
-    "@theia/core": "latest",\
-    "@theia/debug": "latest",\
-    "@theia/editor": "latest",\
-    "@theia/messages": "latest",\
-    "@theia/monaco": "latest",\
-    "@theia/terminal": "latest",\
-    "@theia/filesystem": "latest",\
-    "@theia/file-search": "latest",\
-    "@theia/navigator": "latest",\
-    "@theia/output": "latest",\
-    "@theia/plugin-ext-vscode": "latest",\
-    "@theia/plugin-ext": "latest",\
-    "@theia/preferences": "latest",\
-    "@theia/process": "latest",\
-    "@theia/vsx-registry": "latest",\
-    "@theia/workspace": "latest",\
-    "react": "^19.0.0",\
-    "react-dom": "^19.0.0"\
-  },\
-  "devDependencies": {\
-    "@theia/cli": "latest"\
-  }\
-}' > package.json
-
-# Build the Theia IDE application core
-RUN yarn --pure-lockfile && \
-    sed -i 's/\.endsWith(/?.endsWith(/g' /home/theia/node_modules/@theia/core/lib/node/dynamic-require.js && \
-    yarn theia build && \
-    yarn cache clean
-
-ARG TARGETARCH
-RUN set -eux; \
-    case "${TARGETARCH}" in \
-        amd64) VSIX_TARGET="linux-x64" ;; \
-        arm64) VSIX_TARGET="linux-arm64" ;; \
-        *) echo "Unsupported TARGETARCH: '${TARGETARCH}'" && exit 1 ;; \
-    esac; \
-    VSIX_TARGET="${VSIX_TARGET}" node << 'EOF'
-const fs = require("fs");
-const target = process.env.VSIX_TARGET;
-const specs = [
-  ["meta.pyrefly", "meta", "pyrefly", "1.5.0"],
-  ["ms-python.python", "ms-python", "python", "2026.10.0"],
-  ["ms-python.debugpy", "ms-python", "debugpy", "2026.6.0"],
-  ["ms-python.vscode-python-envs", "ms-python", "vscode-python-envs", "1.44.0"]
-];
-(async () => {
-  const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-  pkg.theiaPluginsDir = "plugins";
-  pkg.theiaPlugins = {};
-  for (const [id, ns, name, ver] of specs) {
-    let res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${target}/${ver}`);
-    if (res.status === 404) {
-      res = await fetch(`https://open-vsx.org/api/${ns}/${name}/${ver}`);
-    }
-    if (!res.ok) throw new Error(`Failed to resolve ${id}: ${res.status}`);
-    const data = await res.json();
-    pkg.theiaPlugins[id] = data.files.download;
-  }
-  fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
-})();
-EOF
-RUN yarn theia download:plugins --ignore-errors && rm -rf /root/.npm
+RUN git clone https://github.com/eclipse-theia/theia-ide.git && \
+    cd theia-ide && \
+    export NODE_OPTIONS="--max-old-space-size=4096" && \
+    yarn --pure-lockfile && \
+    yarn build:extensions && \
+    yarn download:plugins && \
+    yarn browser build
 
 # Get uv binary directly via its official image instead of running the installer script
 FROM ghcr.io/astral-sh/uv:latest AS uv-bin
@@ -103,29 +36,14 @@ ENV SYSTEM_FILES="${WORK_ENV}/system"
 ENV SYSTEM_CONFIGS="${SYSTEM_FILES}/.config"
 ENV XDG_CONFIG_HOME="${SYSTEM_CONFIGS}"
 
-ENV THEIA_DEFAULT_PLUGINS="local-dir:/home/theia/plugins"
+ENV THEIA_DEFAULT_PLUGINS="local-dir:/home/theia-ide/plugins"
 
 WORKDIR /home
 COPY scripts/system/ $SYSTEM_FILES
 
 # Core runtime tools and packages
-RUN zypper refresh && zypper up -y && zypper install -y --allow-downgrade \
-    glibc \
-    gawk \
-    lsof \
-    util-linux \
-    git \
-    lazygit \
-    fzf \
-    fd \
-    wget \
-    ripgrep \
-    tmux \
-    terminfo \
-    cargo \
-    openssh \
-    python313 && \
-    zypper clean -a
+RUN apt update && apt upgrade -y && \
+    apt install tmux
 
 # Setup SSH folder
 RUN mkdir -p /root/.ssh
@@ -143,7 +61,7 @@ RUN mkdir -p /run/tmux/$(id -u) \
 RUN /root/.local/bin/uv venv "${SYSTEM_FILES}/pyenv"
 
 # Copy the built Eclipse Theia IDE & plugins from the builder stage
-COPY --from=builder /home/theia /home/theia
+COPY --from=builder /home/theia-ide /home/theia-ide
 
 # Create a clean startup wrapper script to easily launch Theia in the background
 RUN mv $SYSTEM_FILES/.config/start-theia /usr/local/bin/ && \
