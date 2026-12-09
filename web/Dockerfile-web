@@ -45,13 +45,17 @@ COPY scripts/system/ $SYSTEM_FILES
 
 # Core runtime tools and packages
 RUN apt update && apt upgrade -y && \
-    apt-get install -y tmux
+    apt-get install -y tmux curl
 
 # Setup SSH folder
 RUN mkdir -p /root/.ssh
 
 # Copy uv directly from the official image stage
 COPY --from=uv-bin /uv /uvx /root/.local/bin/
+
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install -g yarn
 
 # Setup tmux environment
 RUN mkdir -p /run/tmux/$(id -u) \
