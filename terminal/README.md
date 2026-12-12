@@ -1,13 +1,12 @@
-# Terminal-Based Devcontainer
+# Neovim Terminal Devcontainer
 
-Setup for spinning a dev container, that allows for creating an isolated coding environment.
-The setup targets python and web development.
+Setup for spinning up a dev container, with Neovim and tmux. This allows the creation of isolated development environments for terminal-based development.
 
 ## Installation
 
 1. Make sure you have [Podman](https://podman.io/) or [Docker](https://www.docker.com/) installed.
 
-2. Clone the repository with
+2. After cloning the repository with
 
 ```bash
 git clone https://github.com/doks5/devcontainer.git
@@ -16,7 +15,7 @@ git clone https://github.com/doks5/devcontainer.git
 3. cd into the directory
 
 ```bash
-cd devcontainer
+cd devcontainer/terminal
 ```
 
 4. (Optional) If using SSH and/or GPG keys, make sure the key files are placed in
