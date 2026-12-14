@@ -2,7 +2,7 @@ FROM ubuntu:resolute
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-WORKDIR /home
+WORKDIR /home/ide
 
 ENV WORK_ENV=/user/local/devenv
 ENV SYSTEM_FILES="${WORK_ENV}/system"
