@@ -37,13 +37,13 @@ podman run --name <name-for-the-container> -it <name-of-the-built-container-imag
 or start it with a volume attached
 
 ```bash
-podman run --name <container-name> -v <path/on/local/filesystem>:/home -it <image-name>
+podman run --name <container-name> -v <path/on/local/filesystem>:/home/ide -it <image-name>
 ```
 
 or start it with an open port (if working on a web app/service)
 
 ```bash
-podman run --name <container-name> -v <path/on/local/filesystem>:/home -p <host-port>:<container-port>/tcp -it <image-name>
+podman run --name <container-name> -v <path/on/local/filesystem>:/home/ide -p <host-port>:<container-port>/tcp -it <image-name>
 ```
 
 7. (Optional) If you have specified ssh and/or gpg keys, and other git-related
