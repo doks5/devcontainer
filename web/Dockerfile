@@ -14,7 +14,7 @@ COPY scripts/system/ $SYSTEM_FILES
 # Core runtime tools and packages
 RUN apt update && apt upgrade -y && \
     apt-get install -y --no-install-recommends curl \
-    tmux gnupg git python3
+    tmux gnupg openssh-client git python3
 
 # Setup SSH folder
 RUN mkdir -p /root/.ssh
