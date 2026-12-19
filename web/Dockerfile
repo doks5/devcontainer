@@ -17,6 +17,10 @@ RUN apt update && apt upgrade -y && \
     curl tmux gnupg openssh-client \
     git python3
 
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install -g yarn
+
 # Setup SSH folder
 RUN mkdir -p /root/.ssh
 
