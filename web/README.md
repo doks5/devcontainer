@@ -50,7 +50,7 @@ podman run --name <container-name> -v <path/on/local/filesystem>:/home/ide -p <h
    configuration, once inside the container execute
 
 ```bash
-python /user/local/devenv/system/git/git_setup.py
+python3 /user/local/devenv/system/git/git_setup.py
 ```
 
 8. If you exit the container, it stops. To restart it, type
