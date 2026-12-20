@@ -15,7 +15,7 @@ COPY scripts/system/ $SYSTEM_FILES
 RUN apt update && apt upgrade -y && \
     apt-get install -y --no-install-recommends build-essential \
     curl tmux gnupg openssh-client \
-    git python3
+    git wget python3
 
 RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y nodejs && \
