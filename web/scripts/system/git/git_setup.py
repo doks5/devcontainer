@@ -106,7 +106,8 @@ def set_up_ssh() -> None:
         return
 
     prepare_ssh_agent()
-    shutil.copy2(ssh_file_path, ssh_dir)
+    dest_path = shutil.copy2(ssh_file_path, ssh_dir)
+    os.chmod(dest_path, 0o600)
     add_ssh_key(target)
     remove_ssh_key(ssh_file_path)
 
